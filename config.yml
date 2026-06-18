@@ -1,0 +1,11 @@
+# Master configuration for Bayesian SIR Model
+population_N: 11750
+seed: 20260618
+
+paths:
+  raw_data: "data/unified_weekly_dataset.xlsx"
+  clean_data: "data/clean_epidemic_dataset_2025.csv"
+  results_json: "outputs/results_R.json"
+  sensitivity_json: "outputs/loo_sensitivity_results.json"
+  stan_model: "code/sir_model.stan"
+  plots_dir: "plots/"

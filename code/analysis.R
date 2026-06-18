@@ -344,6 +344,51 @@ ss_tot <- sum((cases - mean(cases))^2)
 R2 <- 1 - ss_res / ss_tot
 cat(sprintf("\nPosterior predictive R² = %.3f  (note: supplementary metric only)\n", R2))
 
+# ── Plot: posterior_predictive.png ────────────────────────────────────────────
+# Proper posterior predictive check: full posterior predictive intervals of
+# E[cases | theta] integrated over the posterior (mu_mat), plus observed data.
+# Shaded bands = 50% and 90% posterior predictive intervals of the mean mu.
+# Dots = observed weekly cases.
+p_pp <- ggplot(pp_df, aes(x = week)) +
+  geom_ribbon(aes(ymin = lo90, ymax = hi90),
+              fill = "gray80", alpha = 0.8) +
+  geom_ribbon(aes(ymin = lo50, ymax = hi50),
+              fill = "gray55", alpha = 0.7) +
+  geom_line(aes(y = med), color = "black", linewidth = 1.0) +
+  geom_point(aes(y = cases), shape = 19, size = 2.8, color = "black") +
+  annotate("label",
+           x = 1, y = max(cases) * 0.97,
+           label = sprintf(
+             "Posterior predictive check\n90%% PI: gray  |  50%% PI: dark gray\nR\u00b2 = %.3f  (supplementary only)",
+             R2),
+           hjust = 0, vjust = 1, size = 3.5, family = "serif",
+           fill = "white", label.size = 0.3,
+           label.padding = unit(0.35, "lines")) +
+  scale_y_continuous(limits = c(0, max(cases) * 1.12),
+                     breaks = pretty_breaks(6)) +
+  labs(
+    title    = "Posterior Predictive Check — Bayesian SIR Model",
+    subtitle = paste0(
+      "Black line: posterior median E[cases | \u03b8]  |  ",
+      "Bands: 50% and 90% posterior predictive intervals  |  ",
+      "Dots: observed"
+    ),
+    x       = "Week (2025)",
+    y       = "Weekly reported cases",
+    caption = paste0(
+      "Intervals are of E[cases | \u03b8] integrated over the full posterior.\n",
+      "They represent uncertainty in the epidemic trajectory, not observation noise.\n",
+      "For intervals including NegBin observation noise, see plots/08_posterior_predictive_sim.png"
+    )
+  ) +
+  bw_theme +
+  theme(
+    plot.caption = element_text(size = 8, color = "gray40", hjust = 0),
+    plot.subtitle = element_text(size = 9.5, color = "gray30")
+  )
+save_plot(p_pp, "posterior_predictive.png", w = 10, h = 6)
+cat("Plot saved: posterior_predictive.png\n")
+
 # ── LOO-CV (Vehtari et al. 2017 — primary model evaluation metric) ────────────
 cat("\n=== LOO Cross-Validation ===\n")
 log_lik_mat <- extract_log_lik(fit, parameter_name = "log_lik", merge_chains = FALSE)
